@@ -41,7 +41,7 @@ body.dark-mode .navbar-brand {
 }
 
 .hero-section {
-    background: linear-gradient(135deg, rgba(40,167,69,0.8) 0%, rgba(32,201,151,0.8) 100%), url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80') center/cover;
+    background: linear-gradient(135deg, rgba(40,167,69,0.8) 0%, rgba(32,201,151,0.8) 100%), url('../../images/default.jpg') center/cover;
     color: white;
     padding: 100px 0;
     text-align: center;

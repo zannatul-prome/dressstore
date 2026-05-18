@@ -1,6 +1,7 @@
 <?php
 session_start();
-require_once 'config/db.php';
+header('Content-Type: application/json');
+require_once '../config/db.php';
 
 // Initialize cart if not exists
 if (!isset($_SESSION['cart'])) {
@@ -14,13 +15,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $product_id = $_POST['product_id'] ?? 0;
         
         if ($product_id) {
-            // Check if product exists in database
             $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ?");
             $stmt->execute([$product_id]);
             $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($product) {
-                // Check if already in cart
                 $found = false;
                 foreach ($_SESSION['cart'] as &$item) {
                     if ($item['id'] == $product_id) {
@@ -40,32 +39,44 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     ];
                 }
                 
-                // Redirect back to referring page or index
-                $referer = $_SERVER['HTTP_REFERER'] ?? 'index.php';
-                header("Location: " . $referer . "#products");
+                echo json_encode(["status" => "success", "message" => "Added to cart"]);
                 exit;
             }
         }
-    } elseif ($action === 'remove') {
+        echo json_encode(["status" => "error", "message" => "Product not found"]);
+        exit;
+    } 
+    elseif ($action === 'remove') {
         $product_id = $_POST['product_id'] ?? 0;
-        
-        if ($product_id) {
-            foreach ($_SESSION['cart'] as $key => $item) {
-                if ($item['id'] == $product_id) {
-                    unset($_SESSION['cart'][$key]);
-                    break;
-                }
+        foreach ($_SESSION['cart'] as $key => $item) {
+            if ($item['id'] == $product_id) {
+                unset($_SESSION['cart'][$key]);
+                $_SESSION['cart'] = array_values($_SESSION['cart']); // Re-index array
+                break;
             }
-            // Re-index array
-            $_SESSION['cart'] = array_values($_SESSION['cart']);
-            
-            header("Location: cart.php");
-            exit;
         }
+        echo json_encode(["status" => "success", "message" => "Removed from cart"]);
+        exit;
     }
-}
+    elseif ($action === 'fetch') {
+        $cart_items = $_SESSION['cart'];
+        $total_price = 0;
+        $count = 0;
+        foreach ($cart_items as $item) {
+            $total_price += ($item['price'] * $item['quantity']);
+            $count += $item['quantity'];
+        }
+        echo json_encode([
+            "status" => "success", 
+            "data" => $cart_items, 
+            "total" => $total_price,
+            "count" => $count
+        ]);
+        exit;
+    }
 
-// Fallback redirect
-header("Location: index.php");
-exit;
+    echo json_encode(["status" => "error", "message" => "Invalid action"]);
+} else {
+    echo json_encode(["status" => "error", "message" => "Invalid request method"]);
+}
 ?>

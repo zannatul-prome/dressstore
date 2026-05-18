@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Project Report — DressStore</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 36px; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 18px; margin-top: 18px; }
+    p, li { font-size: 12pt; line-height: 1.4; }
+    pre { background:#f4f4f4; padding:8px; }
+  </style>
+</head>
+<body>
+  <h1>Project Report — DressStore</h1>
+  <h2>Overview</h2>
+  <ul>
+    <li><strong>Project</strong>: DressStore — a small PHP/MySQL e-commerce demo for managing products and a shopping cart.</li>
+    <li><strong>Purpose</strong>: Demonstrate CRUD operations, sessions/cart behavior, and a simple admin user.</li>
+  </ul>
+
+  <h2>System Architecture</h2>
+  <p><strong>Type</strong>: Server-rendered PHP application (no separate API layer).</p>
+  <p><strong>Server</strong>: Apache + PHP (XAMPP recommended for local development).</p>
+  <p><strong>Database</strong>: MySQL (<em>greenfresh_db</em>). Schema in <a href="database/project.sql">database/project.sql</a>.</p>
+  <p><strong>Entry point</strong>: <a href="index.php">index.php</a></p>
+
+  <h3>Key files</h3>
+  <ul>
+    <li><a href="config/db.php">config/db.php</a>: PDO connection, auto-creates database, tables, and seeds default admin and products.</li>
+    <li><a href="index.php">index.php</a>: Product listing / home page.</li>
+    <li><a href="add.php">add.php</a>: Add product form and handler.</li>
+    <li><a href="edit.php">edit.php</a>: Edit product form and handler.</li>
+    <li><a href="cart.php">cart.php</a>: Shopping cart UI.</li>
+    <li><a href="cart_action.php">cart_action.php</a>: Cart add/remove actions.</li>
+    <li><a href="login.php">login.php</a>, <a href="register.php">register.php</a>, <a href="logout.php">logout.php</a>: Authentication flows.</li>
+    <li><a href="database/project.sql">database/project.sql</a>: SQL to create <em>greenfresh_db</em>, tables, and a default admin user.</li>
+    <li><code>assets/css/style.css</code> and <code>assets/js/script.js</code>: static assets.</li>
+  </ul>
+
+  <h2>Database Schema (summary)</h2>
+  <ul>
+    <li><strong>users</strong>: id, name, email (unique), password (hashed), role (user|admin), created_at.</li>
+    <li><strong>products</strong>: id, title, description, price, image_path, created_at.</li>
+  </ul>
+  <p>See full DDL in <a href="database/project.sql">database/project.sql</a>.</p>
+
+  <h2>Implementation Details</h2>
+  <ul>
+    <li><strong>DB initialization</strong>: <a href="config/db.php">config/db.php</a> connects to MySQL, executes CREATE DATABASE IF NOT EXISTS, creates users and products tables, and inserts a default admin and sample products if tables are empty.</li>
+    <li><strong>Auth</strong>: Basic form-based auth; passwords stored using password_hash().</li>
+    <li><strong>Product management</strong>: Admin can add/edit/delete products via add.php, edit.php, delete.php.</li>
+    <li><strong>Cart</strong>: Uses PHP session to store cart items; cart_action.php modifies cart contents and cart.php displays it.</li>
+    <li><strong>Assets</strong>: CSS/JS are static files under assets/ and included in pages.</li>
+  </ul>
+
+  <h2>Setup & Local Run Instructions</h2>
+  <ol>
+    <li>Install XAMPP (Windows): download and install from https://www.apachefriends.org.</li>
+    <li>Place the project in XAMPP's htdocs (already at C:\xampp\htdocs\dressstore).</li>
+    <li>Start services: open C:\xampp\xampp-control.exe and Start Apache and MySQL.</li>
+    <li>Database: either import the SQL file or let config/db.php auto-create.</li>
+  </ol>
+
+  <h3>phpMyAdmin import (GUI)</h3>
+  <p>Open http://localhost/phpmyadmin → Import → choose <a href="database/project.sql">database/project.sql</a> → Go.</p>
+
+  <h3>MySQL CLI import</h3>
+  <pre><code>cd C:\xampp\mysql\bin
+mysql -u root < "C:\xampp\htdocs\dressstore\database\project.sql"</code></pre>
+
+  <p>Or rely on automatic creation: <a href="config/db.php">config/db.php</a> will create greenfresh_db and seed data on first request.</p>
+
+  <p>Open the app in a browser: <strong>http://localhost/dressstore/</strong> (or <strong>http://localhost:8000</strong> if using PHP built-in server)</p>
+
+  <h3>Quick local PHP built-in server</h3>
+  <pre><code>cd C:\xampp\htdocs\dressstore
+php -S localhost:8000 -t .</code></pre>
+
+  <p><strong>Default admin login</strong>:</p>
+  <ul>
+    <li><strong>Email</strong>: admin@greenfresh.com</li>
+    <li><strong>Password</strong>: admin123</li>
+  </ul>
+
+  <h2>Deploying / Publishing</h2>
+  <p><strong>GitHub Pages (static only)</strong>: GitHub Pages cannot run PHP. To publish a visual snapshot, generate a static export (HTTrack, wget, or manually save HTML) and publish the static/ output to a gh-pages branch or the docs/ folder on main.</p>
+
+  <p><strong>Full PHP hosting (recommended for full functionality)</strong>: Use a PHP-capable host (Render, Hostinger, 000webhost, DigitalOcean). Typical flow:</p>
+  <ul>
+    <li>Create a remote database and import database/project.sql.</li>
+    <li>Upload project files (FTP/SFTP, or connect repository to hosting service).</li>
+    <li>Configure environment (DB credentials) in config/db.php or via environment variables.</li>
+    <li>Point domain to host and enable HTTPS.</li>
+  </ul>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li>DB connection errors: check <a href="config/db.php">config/db.php</a> credentials and that MySQL is running.</li>
+    <li>Port conflicts: if Apache fails to start, check C:\xampp\apache\logs\error.log and free ports (80/443).</li>
+    <li>PHP errors: enable display_errors in php.ini for development or check Apache logs.</li>
+  </ul>
+
+  <h2>Testing</h2>
+  <p>Manual: register a new user, login, add to cart, place orders (if implemented), and test admin product CRUD.</p>
+
+  <h2>Future Improvements</h2>
+  <ul>
+    <li>Add prepared statements everywhere and CSRF protections on forms.</li>
+    <li>Move DB credentials to an environment file (.env).</li>
+    <li>Add input validation and better error handling.</li>
+    <li>Add unit/integration tests and a CI pipeline.</li>
+  </ul>
+
+  <p>Generated from PROJECT_REPORT.md</p>
+</body>
+</html>

@@ -46,11 +46,11 @@ try {
     $stmt = $pdo->query("SELECT COUNT(*) FROM products");
     if ($stmt->fetchColumn() == 0) {
         $default_products = [
-            ['title' => 'Fresh Apple', 'desc' => 'Crisp and sweet organic apples.', 'price' => 2.99, 'img' => 'https://images.unsplash.com/photo-1560806887-1e4cd0b6fac6?auto=format&fit=crop&q=80'],
-            ['title' => 'Juicy Orange', 'desc' => 'Vitamin C rich, perfectly ripe oranges.', 'price' => 3.49, 'img' => 'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&q=80'],
-            ['title' => 'Organic Banana', 'desc' => 'Fresh, yellow bananas rich in potassium.', 'price' => 1.99, 'img' => 'https://images.unsplash.com/photo-1603833665858-e61d17a86224?auto=format&fit=crop&q=80'],
-            ['title' => 'Sweet Grapes', 'desc' => 'Seedless, juicy green grapes.', 'price' => 4.99, 'img' => 'https://images.unsplash.com/photo-1596363505729-4190a9506133?auto=format&fit=crop&q=80'],
-            ['title' => 'Tropical Coconut', 'desc' => 'Fresh whole coconuts with refreshing water inside.', 'price' => 5.99, 'img' => 'https://images.unsplash.com/photo-1526656892012-7b336603ed46?auto=format&fit=crop&q=80']
+            ['title' => 'Fresh Apple', 'desc' => 'Crisp and sweet organic apples.', 'price' => 2.99, 'img' => 'images/apple.jpg'],
+            ['title' => 'Juicy Orange', 'desc' => 'Vitamin C rich, perfectly ripe oranges.', 'price' => 3.49, 'img' => 'images/orange.jpg'],
+            ['title' => 'Organic Banana', 'desc' => 'Fresh, yellow bananas rich in potassium.', 'price' => 1.99, 'img' => 'images/banana.jpg'],
+            ['title' => 'Sweet Grapes', 'desc' => 'Seedless, juicy green grapes.', 'price' => 4.99, 'img' => 'images/grapes.jpg'],
+            ['title' => 'Tropical Coconut', 'desc' => 'Fresh whole coconuts with refreshing water inside.', 'price' => 5.99, 'img' => 'images/coconut.jpg']
         ];
         
         $insert_stmt = $pdo->prepare("INSERT INTO products (title, description, price, image_path) VALUES (?, ?, ?, ?)");
